@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Alumni Admin</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Specific Styles -->
+  <link rel="stylesheet" href="css/settings.css">
+
+  <!-- Auth & Guard -->
+  <script src="js/auth.js"></script>
+  <script src="js/route.js"></script>
+</head>
+<body>
+  <div class="admin-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="adminDashboard.html" class="logo">
+          <div class="logo-icon">
+            <i class="bi bi-mortarboard-fill"></i>
+          </div>
+          <span>Alumni Admin</span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Main</div>
+
+          <a href="adminDashboard.html" class="nav-link" data-role="admin,superadmin">
+            <i class="bi bi-grid-fill nav-icon"></i>
+            <span>Dashboard</span>
+          </a>
+
+          <a href="contentMn.html" class="nav-link" data-role="superadmin">
+            <i class="bi bi-file-earmark-text nav-icon"></i>
+            <span>Content Management</span>
+          </a>
+
+          <a href="alumniLib.html" class="nav-link" data-role="admin,superadmin">
+            <i class="bi bi-people-fill nav-icon"></i>
+            <span>Alumni Library</span>
+          </a>
+
+          <a href="accountMn.html" class="nav-link" data-role="superadmin">
+            <i class="bi bi-person-gear nav-icon"></i>
+            <span>Account Management</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">System</div>
+          <a href="settings.html" class="nav-link active" data-role="superadmin">
+            <i class="bi bi-gear-fill nav-icon"></i>
+            <span>Settings</span>
+          </a>
+          <a href="landingPage.html" class="nav-link" data-role="superadmin,admin">
+            <i class="bi bi-box-arrow-right nav-icon"></i>
+            <span>Logout</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="content-header">
+        <h1 class="page-title">Settings</h1>
+        <p class="page-subtitle">Manage system settings and super admin credentials</p>
+      </div>
+      
+      <!-- Settings Container -->
+      <div class="settings-container">
+        <div class="row g-4">
+          <!-- Security Settings Card -->
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-header">
+                <div class="header-left">
+                  <h3 class="card-title">
+                    <i class="bi bi-shield-lock"></i>
+                    Security Settings
+                  </h3>
+                  <p class="card-subtitle">Change super admin password and security preferences</p>
+                </div>
+              </div>
+              
+              <div class="card-body">
+                <!-- Change Password Section -->
+                <div class="settings-section">
+                  <div class="section-header">
+                    <h5 class="section-title">Change Super Admin Password</h5>
+                    <p class="section-description">Update your super admin password to maintain account security</p>
+                  </div>
+                  
+                  <form id="changePasswordForm">
+                    <div class="form-group">
+                      <label class="form-label">
+                        <i class="bi bi-lock"></i>
+                        Current Password *
+                      </label>
+                      <div class="password-input-wrapper">
+                        <input type="password" class="form-control" id="currentPassword" placeholder="Enter current password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('currentPassword')">
+                          <i class="bi bi-eye"></i>
+                        </button>
+                      </div>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label class="form-label">
+                        <i class="bi bi-key"></i>
+                        New Password *
+                      </label>
+                      <div class="password-input-wrapper">
+                        <input type="password" class="form-control" id="newPassword" placeholder="Enter new password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('newPassword')">
+                          <i class="bi bi-eye"></i>
+                        </button>
+                      </div>
+                      <div class="password-requirements">
+                        <small class="text-muted">
+                          <i class="bi bi-info-circle"></i>
+                          Password must be at least 8 characters with uppercase, lowercase, and numbers
+                        </small>
+                      </div>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label class="form-label">
+                        <i class="bi bi-check-circle"></i>
+                        Confirm New Password *
+                      </label>
+                      <div class="password-input-wrapper">
+                        <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm new password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">
+                          <i class="bi bi-eye"></i>
+                        </button>
+                      </div>
+                    </div>
+                    
+                    <div class="alert alert-warning" role="alert">
+                      <i class="bi bi-exclamation-triangle"></i>
+                      <strong>Important:</strong> After changing your password, you will be logged out and need to sign in again with your new credentials.
+                    </div>
+                    
+                    <div class="form-actions">
+                      <button type="button" class="btn btn-secondary" onclick="resetPasswordForm()">
+                        <i class="bi bi-x-circle"></i>
+                        Cancel
+                      </button>
+                      <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-shield-check"></i>
+                        Update Password
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Account Info Card -->
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i class="bi bi-person-circle"></i>
+                  Account Information
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="account-info">
+                  <div class="info-item">
+                    <div class="info-label">
+                      <i class="bi bi-person-badge"></i>
+                      Role
+                    </div>
+                    <div class="info-value">
+                      <span class="badge badge-superadmin">Super Admin</span>
+                    </div>
+                  </div>
+                  
+                  <div class="info-item">
+                    <div class="info-label">
+                      <i class="bi bi-envelope"></i>
+                      Email
+                    </div>
+                    <div class="info-value">admin@university.edu</div>
+                  </div>
+                  
+                  <div class="info-item">
+                    <div class="info-label">
+                      <i class="bi bi-calendar-check"></i>
+                      Last Login
+                    </div>
+                    <div class="info-value" id="lastLogin">Today at 10:30 AM</div>
+                  </div>
+                  
+                  <div class="info-item">
+                    <div class="info-label">
+                      <i class="bi bi-shield-check"></i>
+                      Password Changed
+                    </div>
+                    <div class="info-value" id="passwordChanged">2 months ago</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Security Tips Card -->
+            <div class="card mt-4">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i class="bi bi-lightbulb"></i>
+                  Security Tips
+                </h3>
+              </div>
+              <div class="card-body">
+                <ul class="security-tips">
+                  <li>
+                    <i class="bi bi-check-circle-fill"></i>
+                    Use a strong, unique password
+                  </li>
+                  <li>
+                    <i class="bi bi-check-circle-fill"></i>
+                    Change your password regularly
+                  </li>
+                  <li>
+                    <i class="bi bi-check-circle-fill"></i>
+                    Never share your credentials
+                  </li>
+                  <li>
+                    <i class="bi bi-check-circle-fill"></i>
+                    Log out when using public devices
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  
+  <!-- Success Modal -->
+  <div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center py-5">
+          <div class="success-icon mb-3">
+            <i class="bi bi-check-circle"></i>
+          </div>
+          <h4 class="modal-title mb-2">Password Updated Successfully!</h4>
+          <p class="text-muted mb-4">Your password has been changed. You will be redirected to the login page.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Bootstrap JS (npm) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Settings JS -->
+  <script src="js/settings.js"></script>
+</body>
+</html>

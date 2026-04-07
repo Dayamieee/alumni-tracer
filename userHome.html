@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lyceum of Alabang Alumni Tracer</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/userHome.css">
+
+  <!-- Supabase JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- API & Route Guard -->
+  <script src="js/api.js"></script>
+  <script src="js/route.js"></script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="d-flex justify-content-between align-items-center p-3 custom-header shadow-sm header-bg">
+    <div class="d-flex align-items-center user-actions">
+      <img src="images/logo.png" alt="Logo" class="logo me-2">
+      <h1 class="h5 m-0">Lyceum of Alabang Alumni Tracer</h1>
+    </div>
+
+    <div class="d-flex align-items-center">
+      <button class="btn btn-light position-relative me-3" type="button" data-bs-toggle="modal" data-bs-target="#notificationsModal" aria-label="Notifications">
+        <i class="bi bi-bell"></i>
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+          3
+        </span>
+      </button>
+
+      <!-- User Name -->
+      <span class="user-name me-3">TSERMAN AYA MANGUILIMOTAN</span>
+
+      <!-- User Dropdown -->
+      <div class="dropdown">
+        <button class="btn btn-light dropdown-toggle user-dropdown-btn" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-person-circle fs-4"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+          <li><a class="dropdown-item" href="userProfile.html"><i class="bi bi-person"></i> Profile</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="#" id="logoutBtn"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <!-- Welcome Section with Carousel -->
+  <section class="welcome-section py-5 bg-light text-center">
+    <h2>Welcome</h2>
+    <div id="welcomeCarousel" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#welcomeCarousel" data-bs-slide-to="0" class="active" aria-current="true"></button>
+        <button type="button" data-bs-target="#welcomeCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#welcomeCarousel" data-bs-slide-to="2"></button>
+      </div>
+
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <img src="#" class="d-block w-100" alt="Slide 1">
+          <div class="carousel-caption d-none d-md-block">
+            <h3>Welcome</h3>
+            <p>Your system starts here</p>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img src="#" class="d-block w-100" alt="Slide 2">
+          <div class="carousel-caption d-none d-md-block">
+            <h3>Fast & Reliable</h3>
+            <p>Powered by Bootstrap 5.3.8</p>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img src="#" class="d-block w-100" alt="Slide 3">
+          <div class="carousel-caption d-none d-md-block">
+            <h3>Get Started</h3>
+            <p>Create your account today</p>
+          </div>
+        </div>
+      </div>
+
+      <button class="carousel-control-prev" type="button" data-bs-target="#welcomeCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+        <span class="visually-hidden">Previous</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#welcomeCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+        <span class="visually-hidden">Next</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Content Section -->
+  <section class="content-section container py-5">
+    <div class="row g-4">
+      <!-- Announcements -->
+      <div class="col-md-6">
+        <div class="announcements p-3 border rounded shadow-sm section-card">
+          <div class="section-body">
+            <div class="section-header">
+              <h3 class="m-0">Announcements</h3>
+            </div>
+            <div id="announcementsList" class="section-content d-flex flex-column gap-3 mt-3"></div>
+            <div id="announcementsEmpty" class="announcements-empty mt-3 p-3 bg-light rounded d-none">
+              <p class="mb-0 text-muted">No announcements yet.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Job Openings -->
+      <div class="col-md-6">
+        <div class="job-openings p-3 border rounded shadow-sm section-card">
+          <div class="section-body">
+            <div class="section-header">
+              <h3 class="m-0">Job Openings</h3>
+            </div>
+            <div id="jobOpeningsList" class="section-content d-flex flex-column gap-3 mt-3"></div>
+            <div id="jobOpeningsEmpty" class="job-openings-empty mt-3 p-3 bg-light rounded d-none">
+              <p class="mb-0 text-muted">No job openings yet.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Notifications Modal -->
+  <div class="modal fade" id="notificationsModal" tabindex="-1" aria-labelledby="notificationsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="notificationsModalLabel">Notifications</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <small class="text-muted" id="notifCountLabel">0 unread</small>
+            <button class="btn btn-sm btn-outline-secondary" id="markAllReadBtn" type="button">Mark all read</button>
+          </div>
+          <div id="notificationsList" class="list-group">
+            <!-- JS renders notifications here -->
+          </div>
+          <div id="notificationsEmpty" class="text-center text-muted py-4 d-none">
+            No notifications yet.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Survey Modal -->
+  <div class="modal fade" id="surveyModal" tabindex="-1" aria-labelledby="surveyModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="surveyModalLabel">Survey Link</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-2" id="surveyModalTitle">Survey</p>
+          <div class="input-group">
+            <input type="text" class="form-control" id="surveyModalLink" readonly>
+            <a class="btn btn-warning" id="surveyModalOpen" href="#" target="_blank" rel="noopener noreferrer">Open</a>
+          </div>
+          <small class="text-muted d-block mt-2">You can open this again anytime if you haven’t answered yet.</small>
+          <div class="d-flex justify-content-end mt-3">
+            <button type="button" class="btn btn-outline-success" id="surveyModalDone">Mark as done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/userHome.js"></script>
+</body>
+</html>

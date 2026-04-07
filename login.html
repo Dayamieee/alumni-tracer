@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Alumni Tracer Login</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/login.css">
+
+  <!-- Supabase JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- API & Core Logic -->
+  <script src="js/api.js"></script>
+  <script src="js/route.js"></script>
+</head>
+<body>
+
+<div class="container" id="container">
+
+  <!-- SIGN UP -->
+  <div class="form-container sign-up">
+    <form>
+      <div class="form-header">
+        <h1>Create Account</h1>
+        <a class="exit-link" href="landingPage.html">Exit</a>
+      </div>
+
+      <div class="row g-2">
+        <div class="col">
+          <input type="text" id="firstName" placeholder="First Name" required>
+        </div>
+        <div class="col">
+          <input type="text" id="lastName" placeholder="Last Name" required>
+        </div>
+      </div>
+
+      <div class="row g-2">
+        <div class="col">
+          <select id="course" required>
+            <option value="" disabled selected>Select Course</option>
+            <option>BS Computer Science</option>
+            <option>BS Information Technology</option>
+            <option>BS Information Systems</option>
+            <option>BS Business Administration</option>
+            <option>BS Accountancy</option>
+            <option>BS Education</option>
+            <option>BS Engineering</option>
+            <option>BS Nursing</option>
+            <option>BS Hospitality Management</option>
+            <option>BS Tourism Management</option>
+          </select>
+        </div>
+        <div class="col">
+          <input type="text" id="studentId" placeholder="Student ID" required>
+        </div>
+      </div>
+
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <input type="password" id="confirmPassword" placeholder="Re-enter Password" required>
+
+      <button type="submit">Sign Up</button>
+    </form>
+  </div>
+
+  <!-- SIGN IN -->
+  <div class="form-container sign-in">
+    <form>
+      <div class="form-header">
+        <h1>Sign In</h1>
+        <a class="exit-link" href="landingPage.html">Exit</a>
+      </div>
+      <input type="email" id="loginEmail" placeholder="Email" required>
+      <input type="password" id="loginPassword" placeholder="Password" required>
+      <button type="submit">Sign In</button>
+    </form>
+  </div>
+
+  <!-- TOGGLE -->
+  <div class="toggle-container">
+    <div class="toggle">
+      <div class="toggle-panel toggle-left">
+        <h1>Welcome Back!</h1>
+        <p>Already have an account?</p>
+        <button class="hidden" id="login">Sign In</button>
+      </div>
+
+      <div class="toggle-panel toggle-right">
+        <h1>Hello Alumni!</h1>
+        <p>Don't have an account?</p>
+        <button class="hidden" id="register">Sign Up</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/login.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

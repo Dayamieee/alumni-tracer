@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tracer Survey - Alumni Tracer</title>
+  <link href="css/style.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.0/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+    .survey-container { max-width: 600px; margin: 0 auto; }
+    .survey-card { background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); padding: 30px; }
+    .survey-header { border-bottom: 3px solid #667eea; padding-bottom: 20px; margin-bottom: 30px; }
+    .survey-header h1 { color: #667eea; font-weight: bold; }
+    .form-section { margin-bottom: 30px; }
+    .form-section h5 { color: #667eea; font-weight: bold; border-left: 4px solid #667eea; padding-left: 10px; margin-top: 20px; margin-bottom: 15px; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { font-weight: 500; color: #333; }
+    .form-group .form-control, .form-group .form-select { border-radius: 5px; border: 1px solid #ddd; }
+    .form-group .form-control:focus, .form-group .form-select:focus { border-color: #667eea; box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25); }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; font-weight: 600; }
+    .btn-primary:hover { background: linear-gradient(135deg, #764ba2 0%, #667eea 100%); }
+    .progress-section { background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+    .sidebar { background: white; border-radius: 10px; padding: 20px; }
+    .sidebar a { display: block; padding: 10px; margin-bottom: 10px; border-radius: 5px; text-decoration: none; color: #666; }
+    .sidebar a:hover { background: #f0f0f0; }
+    .rating-scale { display: flex; gap: 10px; margin-top: 10px; }
+    .rating-scale label { display: flex; align-items: center; gap: 5px; margin: 0; cursor: pointer; }
+    .rating-scale input[type="radio"] { cursor: pointer; }
+    .alert-info { background: #e7f3ff; border: 1px solid #b3d9ff; }
+    .toggle-section { background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 15px; }
+  </style>
+</head>
+<body>
+  <div class="survey-container">
+    <div class="survey-card">
+      <div class="survey-header">
+        <h1><i class="bi bi-list-check"></i> Alumni Tracer Survey</h1>
+        <p class="text-muted mb-0">Please help us track your post-graduate career and educational journey</p>
+      </div>
+
+      <!-- Survey Progress -->
+      <div class="progress-section" id="progressSection" style="display:none;">
+        <small class="text-muted">Progress: <span id="progressPercent">0</span>%</small>
+        <div class="progress mt-2" style="height: 5px;">
+          <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Survey Status Alert -->
+      <div id="statusAlert" class="alert alert-info mb-4" role="alert">
+        <strong><i class="bi bi-info-circle"></i> Survey Status:</strong> <span id="statusText">Loading...</span>
+      </div>
+
+      <form id="surveyForm">
+        <!-- Employment Section -->
+        <div class="form-section">
+          <h5><i class="bi bi-briefcase"></i> Employment Status</h5>
+
+          <div class="form-group">
+            <label class="form-label">What is your current employment status?</label>
+            <select class="form-select" name="employment_status" required>
+              <option value="">-- Select --</option>
+              <option value="employed">Employed (Full-time)</option>
+              <option value="self-employed">Self-Employed</option>
+              <option value="unemployed">Unemployed</option>
+              <option value="not-seeking">Not Seeking Employment</option>
+              <option value="further-studies">Pursuing Further Studies</option>
+            </select>
+          </div>
+
+          <div id="employmentDetails" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">Job Title</label>
+              <input type="text" class="form-control" name="current_job_title" placeholder="e.g., Software Engineer">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Company/Organization</label>
+              <input type="text" class="form-control" name="current_company" placeholder="e.g., Tech Corp">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Industry</label>
+              <input type="text" class="form-control" name="current_industry" placeholder="e.g., Information Technology">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Employment Type</label>
+              <select class="form-select" name="employment_type">
+                <option value="">-- Select --</option>
+                <option value="full-time">Full-time</option>
+                <option value="part-time">Part-time</option>
+                <option value="contract">Contract</option>
+                <option value="freelance">Freelance</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">How relevant is this job to your program?</label>
+              <select class="form-select" name="job_match_program">
+                <option value="">-- Select --</option>
+                <option value="very-relevant">Very Relevant</option>
+                <option value="relevant">Relevant</option>
+                <option value="somewhat-relevant">Somewhat Relevant</option>
+                <option value="not-relevant">Not Relevant</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Describe how your current job utilizes your program knowledge and skills</label>
+              <textarea class="form-control" name="job_match_skills" rows="3" placeholder="Your answer..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Further Studies Section -->
+        <div class="form-section">
+          <h5><i class="bi bi-book"></i> Further Studies</h5>
+
+          <div class="form-group">
+            <label class="form-label">Are you pursuing further studies?</label>
+            <select class="form-select" name="further_studies" required>
+              <option value="">-- Select --</option>
+              <option value="none">No Further Studies</option>
+              <option value="pursuing">Currently Pursuing</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+
+          <div id="studiesDetails" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">Level of Study</label>
+              <input type="text" class="form-control" name="further_studies_level" placeholder="e.g., Master's Degree">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Institution</label>
+              <input type="text" class="form-control" name="further_studies_institution" placeholder="e.g., XYZ University">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Program/Course</label>
+              <input type="text" class="form-control" name="further_studies_program" placeholder="e.g., MBA">
+            </div>
+          </div>
+        </div>
+
+        <!-- Licensure Section -->
+        <div class="form-section">
+          <h5><i class="bi bi-award"></i> Professional Licensure</h5>
+
+          <div class="form-group">
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="hasLicense" name="has_license">
+              <label class="form-check-label" for="hasLicense">
+                I hold a professional license/certification
+              </label>
+            </div>
+          </div>
+
+          <div id="licenseDetails" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">License/Certification Name</label>
+              <input type="text" class="form-control" name="license_name" placeholder="e.g., PMP, CCNA">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Date Obtained</label>
+              <input type="date" class="form-control" name="license_date">
+            </div>
+          </div>
+        </div>
+
+        <!-- Skills Relevance Section -->
+        <div class="form-section">
+          <h5><i class="bi bi-star"></i> Skills & Competencies</h5>
+
+          <div class="form-group">
+            <label class="form-label">Rate the relevance of your program's curriculum to your current work</label>
+            <div class="rating-scale">
+              <label><input type="radio" name="skills_relevance_rating" value="1"> 1 - Not Relevant</label>
+              <label><input type="radio" name="skills_relevance_rating" value="2"> 2</label>
+              <label><input type="radio" name="skills_relevance_rating" value="3"> 3</label>
+              <label><input type="radio" name="skills_relevance_rating" value="4"> 4</label>
+              <label><input type="radio" name="skills_relevance_rating" value="5"> 5 - Very Relevant</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">What skills or competencies do you feel were lacking in your program?</label>
+            <textarea class="form-control" name="skills_gap_text" rows="3" placeholder="Your answer..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">What skills or topics would you recommend for future students?</label>
+            <textarea class="form-control" name="skills_recommended" rows="3" placeholder="Your recommendations..."></textarea>
+          </div>
+        </div>
+
+        <!-- Satisfaction Section -->
+        <div class="form-section">
+          <h5><i class="bi bi-hand-thumbs-up"></i> Overall Satisfaction</h5>
+
+          <div class="form-group">
+            <label class="form-label">Overall satisfaction with your program</label>
+            <div class="rating-scale">
+              <label><input type="radio" name="satisfaction_rating" value="1"> 1 - Very Dissatisfied</label>
+              <label><input type="radio" name="satisfaction_rating" value="2"> 2</label>
+              <label><input type="radio" name="satisfaction_rating" value="3"> 3</label>
+              <label><input type="radio" name="satisfaction_rating" value="4"> 4</label>
+              <label><input type="radio" name="satisfaction_rating" value="5"> 5 - Very Satisfied</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Rate how well your program prepared you for your career</label>
+            <div class="rating-scale">
+              <label><input type="radio" name="program_relevance_rating" value="1"> 1 - Poor</label>
+              <label><input type="radio" name="program_relevance_rating" value="2"> 2</label>
+              <label><input type="radio" name="program_relevance_rating" value="3"> 3</label>
+              <label><input type="radio" name="program_relevance_rating" value="4"> 4</label>
+              <label><input type="radio" name="program_relevance_rating" value="5"> 5 - Excellent</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Additional Comments/Feedback</label>
+            <textarea class="form-control" name="overall_comments" rows="3" placeholder="Share any additional feedback or suggestions..."></textarea>
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-secondary flex-grow-1" onclick="saveDraft()">
+            <i class="bi bi-arrow-clockwise"></i> Save Draft
+          </button>
+          <button type="submit" class="btn btn-primary flex-grow-1">
+            <i class="bi bi-check-lg"></i> Submit Survey
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    let surveyInstanceId = null;
+    let currentResponse = null;
+
+    // Page initialization
+    async function init() {
+      if (!StorageAPI.isLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      // Check URL for survey instance ID
+      const urlParams = new URLSearchParams(window.location.search);
+      surveyInstanceId = urlParams.get('instance_id');
+
+      if (!surveyInstanceId) {
+        alert('No survey instance provided');
+        window.location.href = 'userHome.html';
+        return;
+      }
+
+      await loadSurveyResponse();
+      setupFormListeners();
+    }
+
+    // Load existing survey instance and response
+    async function loadSurveyResponse() {
+      try {
+        const instance = await TracerSurveyAPI.getInstanceById(surveyInstanceId);
+        
+        // Display survey info
+        document.getElementById('statusText').innerHTML = `
+          <strong>${instance.instance.survey_name}</strong><br>
+          <small>Open until: ${new Date(instance.instance.end_date).toLocaleDateString()}</small>
+        `;
+
+        // Load user's current response if exists
+        try {
+          const myResponse = await TracerSurveyAPI.getOwnResponse(surveyInstanceId);
+          currentResponse = myResponse.response;
+          populateForm(currentResponse);
+        } catch (error) {
+          // No response yet, create new one
+          currentResponse = null;
+        }
+      } catch (error) {
+        console.error('Error loading survey:', error);
+        alert(`Failed to load survey: ${error.message}`);
+      }
+    }
+
+    // Populate form with existing response data
+    function populateForm(response) {
+      if (!response) return;
+
+      const form = document.getElementById('surveyForm');
+      
+      // Employment
+      if (response.employment_status) {
+        form.employment_status.value = response.employment_status;
+        document.getElementById('employmentDetails').style.display = 'block';
+      }
+      if (response.current_job_title) form.current_job_title.value = response.current_job_title;
+      if (response.current_company) form.current_company.value = response.current_company;
+      if (response.current_industry) form.current_industry.value = response.current_industry;
+      if (response.employment_type) form.employment_type.value = response.employment_type;
+      if (response.job_match_program) form.job_match_program.value = response.job_match_program;
+      if (response.job_match_skills) form.job_match_skills.value = response.job_match_skills;
+
+      // Further Studies
+      if (response.further_studies) form.further_studies.value = response.further_studies;
+      if (response.further_studies) document.getElementById('studiesDetails').style.display = 'block';
+      if (response.further_studies_level) form.further_studies_level.value = response.further_studies_level;
+      if (response.further_studies_institution) form.further_studies_institution.value = response.further_studies_institution;
+      if (response.further_studies_program) form.further_studies_program.value = response.further_studies_program;
+
+      // Licensure
+      if (response.has_license) {
+        form.has_license.checked = response.has_license;
+        document.getElementById('licenseDetails').style.display = 'block';
+      }
+      if (response.license_name) form.license_name.value = response.license_name;
+      if (response.license_date) form.license_date.value = response.license_date;
+
+      // Ratings
+      if (response.skills_relevance_rating) {
+        const skillsRadios = form.querySelectorAll('input[name="skills_relevance_rating"]');
+        skillsRadios.forEach(r => r.checked = r.value == response.skills_relevance_rating);
+      }
+      if (response.satisfaction_rating) {
+        const satRadios = form.querySelectorAll('input[name="satisfaction_rating"]');
+        satRadios.forEach(r => r.checked = r.value == response.satisfaction_rating);
+      }
+      if (response.program_relevance_rating) {
+        const progRadios = form.querySelectorAll('input[name="program_relevance_rating"]');
+        progRadios.forEach(r => r.checked = r.value == response.program_relevance_rating);
+      }
+
+      // Text areas
+      if (response.skills_gap_text) form.skills_gap_text.value = response.skills_gap_text;
+      if (response.skills_recommended) form.skills_recommended.value = response.skills_recommended;
+      if (response.overall_comments) form.overall_comments.value = response.overall_comments;
+    }
+
+    // Setup form event listeners
+    function setupFormListeners() {
+      const form = document.getElementById('surveyForm');
+
+      // Show employment details when employment status is selected
+      form.employment_status.addEventListener('change', (e) => {
+        document.getElementById('employmentDetails').style.display = 
+          ['employed', 'self-employed'].includes(e.target.value) ? 'block' : 'none';
+      });
+
+      // Show studies details when further studies is selected
+      form.further_studies.addEventListener('change', (e) => {
+        document.getElementById('studiesDetails').style.display = 
+          ['pursuing', 'completed'].includes(e.target.value) ? 'block' : 'none';
+      });
+
+      // Show license details when checkbox is checked
+      document.getElementById('hasLicense').addEventListener('change', (e) => {
+        document.getElementById('licenseDetails').style.display = 
+          e.target.checked ? 'block' : 'none';
+      });
+
+      // Handle form submission
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await submitSurvey();
+      });
+    }
+
+    // Save draft survey response
+    async function saveDraft() {
+      try {
+        const formData = new FormData(document.getElementById('surveyForm'));
+        const responseData = {};
+        
+        for (let [key, value] of formData) {
+          if (key === 'has_license') {
+            responseData[key] = value === 'on';
+          } else if (key.includes('rating')) {
+            responseData[key] = parseInt(value) || null;
+          } else {
+            responseData[key] = value || null;
+          }
+        }
+
+        responseData.response_status = 'in-progress';
+        await TracerSurveyAPI.submitResponse(surveyInstanceId, responseData);
+        alert('Survey draft saved successfully!');
+      } catch (error) {
+        alert(`Failed to save draft: ${error.message}`);
+      }
+    }
+
+    // Submit survey response
+    async function submitSurvey() {
+      try {
+        const formData = new FormData(document.getElementById('surveyForm'));
+        const responseData = {};
+        
+        for (let [key, value] of formData) {
+          if (key === 'has_license') {
+            responseData[key] = value === 'on';
+          } else if (key.includes('rating')) {
+            responseData[key] = parseInt(value) || null;
+          } else {
+            responseData[key] = value || null;
+          }
+        }
+
+        responseData.response_status = 'submitted';
+        await TracerSurveyAPI.submitResponse(surveyInstanceId, responseData);
+        
+        alert('Thank you! Your survey response has been submitted successfully.');
+        window.location.href = 'userHome.html';
+      } catch (error) {
+        alert(`Failed to submit survey: ${error.message}`);
+      }
+    }
+
+    // Initialize on page load
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Survey Management - Alumni Tracer</title>
+  <link href="css/style.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.0/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f8f9fa; }
+    .sidebar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; min-height: 100vh; padding: 20px; }
+    .sidebar a { color: white; text-decoration: none; display: block; padding: 10px; border-radius: 5px; margin-bottom: 5px; }
+    .sidebar a:hover { background: rgba(255,255,255,0.1); }
+    .main-content { padding: 30px; }
+    .card { border: none; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-radius: 10px; }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; }
+    .btn-primary:hover { background: linear-gradient(135deg, #764ba2 0%, #667eea 100%); }
+    .badge-draft { background-color: #6c757d; }
+    .badge-active { background-color: #28a745; }
+    .badge-closed { background-color: #dc3545; }
+    .stat-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; text-align: center; }
+    .stat-number { font-size: 28px; font-weight: bold; }
+    .stat-label { font-size: 14px; opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <div class="col-md-2 sidebar">
+        <h4><i class="bi bi-graph-up"></i> Survey Admin</h4>
+        <hr>
+        <a href="userHome.html"><i class="bi bi-house"></i> Home</a>
+        <a href="cohortManagement.html"><i class="bi bi-bookmark"></i> Cohorts</a>
+        <a href="surveyManagement.html"><i class="bi bi-list-check"></i> Surveys</a>
+        <a href="userProfile.html"><i class="bi bi-person"></i> My Profile</a>
+        <hr>
+        <button class="btn btn-light btn-sm w-100" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+      </div>
+
+      <!-- Main Content -->
+      <div class="col-md-10 main-content">
+        <h2><i class="bi bi-list-check"></i> Survey Management</h2>
+        <p class="text-muted">Create, manage, and send tracer surveys to alumni cohorts</p>
+
+        <!-- Statistics -->
+        <div class="row mb-4">
+          <div class="col-md-3">
+            <div class="stat-card">
+              <div class="stat-number" id="totalSurveys">0</div>
+              <div class="stat-label">Total Surveys</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stat-card">
+              <div class="stat-number" id="activeSurveys">0</div>
+              <div class="stat-label">Active Surveys</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stat-card">
+              <div class="stat-number" id="totalResponses">0</div>
+              <div class="stat-label">Responses Received</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stat-card">
+              <div class="stat-number" id="responseRate">0%</div>
+              <div class="stat-label">Response Rate</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-4" role="tablist">
+          <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#instances">Survey Instances</a></li>
+          <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#templates">Survey Templates</a></li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- Survey Instances Tab -->
+          <div id="instances" class="tab-pane fade show active">
+            <div class="card mb-4">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Active Survey Instances</h5>
+                <button class="btn btn-primary btn-sm" onclick="openCreateInstanceModal()">
+                  <i class="bi bi-plus-lg"></i> New Survey Instance
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover" id="instancesTable">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Survey Name</th>
+                        <th>Cohort</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                        <th>Responses</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="instancesBody">
+                      <tr><td colspan="7" class="text-center text-muted">Loading...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Survey Templates Tab -->
+          <div id="templates" class="tab-pane fade">
+            <div class="card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Survey Templates</h5>
+                <button class="btn btn-primary btn-sm" onclick="openCreateTemplateModal()">
+                  <i class="bi bi-plus-lg"></i> New Template
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover" id="templatesTable">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Template Name</th>
+                        <th>Version</th>
+                        <th>Language</th>
+                        <th>Questions</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="templatesBody">
+                      <tr><td colspan="6" class="text-center text-muted">Loading...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Survey Instance Modal -->
+  <div class="modal fade" id="createInstanceModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Create Survey Instance</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="createInstanceForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Survey Template</label>
+              <select class="form-select" id="tempId" required>
+                <option value="">-- Select Template --</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Target Cohort</label>
+              <select class="form-select" id="cohortId" required>
+                <option value="">-- Select Cohort --</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Survey Name</label>
+              <input type="text" class="form-control" id="surveyName" placeholder="e.g., BS CS 2023 Cohort Survey" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Start Date</label>
+              <input type="date" class="form-control" id="startDate" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">End Date</label>
+              <input type="date" class="form-control" id="endDate" required>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Template Modal -->
+  <div class="modal fade" id="createTemplateModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Create Survey Template</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="createTemplateForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Template Name</label>
+              <input type="text" class="form-control" id="templateName" placeholder="e.g., Institutional Tracer Survey v1" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Version</label>
+              <input type="number" class="form-control" id="templateVersion" min="1" value="1" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Language</label>
+              <select class="form-select" id="templateLanguage" required>
+                <option value="en">English</option>
+                <option value="fil">Filipino</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Description</label>
+              <textarea class="form-control" id="templateDesc" rows="3" placeholder="Survey description..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytics Modal -->
+  <div class="modal fade xl" id="analyticsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Survey Analytics</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="analyticsContent">Loading...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    async function init() {
+      if (!StorageAPI.isLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+      loadSurveyInstances();
+      loadTemplates();
+      loadCohorts();
+      updateStatistics();
+    }
+
+    async function loadSurveyInstances() {
+      try {
+        const response = await TracerSurveyAPI.getAllInstances(1, 100);
+        const instances = response.instances || [];
+        const tbody = document.getElementById('instancesBody');
+
+        if (instances.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No survey instances</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = instances.map(inst => `
+          <tr>
+            <td><strong>${inst.survey_name}</strong></td>
+            <td>${inst.cohort_name}</td>
+            <td>${new Date(inst.start_date).toLocaleDateString()}</td>
+            <td>${new Date(inst.end_date).toLocaleDateString()}</td>
+            <td><span class="badge badge-${inst.status}">${inst.status}</span></td>
+            <td><span class="badge bg-info">${inst.responses_submitted || 0}</span></td>
+            <td>
+              <button class="btn btn-sm btn-info" onclick="viewAnalytics(${inst.id})"><i class="bi bi-bar-chart"></i></button>
+              ${inst.status === 'active' ? `
+                <button class="btn btn-sm btn-warning" onclick="closeInstance(${inst.id})"><i class="bi bi-stop"></i></button>
+              ` : ''}
+            </td>
+          </tr>
+        `).join('');
+      } catch (error) {
+        console.error('Error loading instances:', error);
+      }
+    }
+
+    async function loadTemplates() {
+      try {
+        const response = await TracerSurveyAPI.getAllTemplates();
+        const templates = response.templates || [];
+        const tbody = document.getElementById('templatesBody');
+
+        if (templates.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No templates</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = templates.map(t => `
+          <tr>
+            <td><strong>Tracer Survey</strong></td>
+            <td>v${t.survey_version}</td>
+            <td>${t.language.toUpperCase()}</td>
+            <td>${t.questions ? t.questions.length : 0}</td>
+            <td><span class="badge badge-${t.status}">${t.status}</span></td>
+            <td>
+              ${t.status === 'draft' ? `
+                <button class="btn btn-sm btn-success" onclick="approveTemplate(${t.id})"><i class="bi bi-check"></i></button>
+              ` : ''}
+            </td>
+          </tr>
+        `).join('');
+      } catch (error) {
+        console.error('Error loading templates:', error);
+      }
+    }
+
+    async function loadCohorts() {
+      try {
+        const response = await CohortAPI.getAll(1, 100);
+        const cohorts = response.cohorts || [];
+        const select = document.getElementById('cohortId');
+        
+        select.innerHTML = '<option value="">-- Select Cohort --</option>' + 
+          cohorts.map(c => `<option value="${c.id}">${c.cohort_name} (${c.batch_year})</option>`).join('');
+      } catch (error) {
+        console.error('Error loading cohorts:', error);
+      }
+    }
+
+    async function updateStatistics() {
+      try {
+        const response = await TracerSurveyAPI.getAllInstances(1, 1000);
+        const instances = response.instances || [];
+        
+        let totalResponses = 0;
+        let activeCount = 0;
+
+        instances.forEach(inst => {
+          totalResponses += inst.responses_submitted || 0;
+          if (inst.status === 'active') activeCount++;
+        });
+
+        document.getElementById('totalSurveys').textContent = instances.length;
+        document.getElementById('activeSurveys').textContent = activeCount;
+        document.getElementById('totalResponses').textContent = totalResponses;
+        
+        const rate = instances.length > 0 ? Math.round((totalResponses / instances.length) * 100) : 0;
+        document.getElementById('responseRate').textContent = rate + '%';
+      } catch (error) {
+        console.error('Error updating statistics:', error);
+      }
+    }
+
+    function openCreateInstanceModal() {
+      document.getElementById('createInstanceForm').reset();
+      new bootstrap.Modal(document.getElementById('createInstanceModal')).show();
+    }
+
+    function openCreateTemplateModal() {
+      document.getElementById('createTemplateForm').reset();
+      new bootstrap.Modal(document.getElementById('createTemplateModal')).show();
+    }
+
+    document.getElementById('createInstanceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await TracerSurveyAPI.createInstance(
+          parseInt(document.getElementById('tempId').value),
+          parseInt(document.getElementById('cohortId').value),
+          document.getElementById('surveyName').value,
+          document.getElementById('startDate').value,
+          document.getElementById('endDate').value
+        );
+        alert('Survey instance created! Alumni will be notified.');
+        bootstrap.Modal.getInstance(document.getElementById('createInstanceModal')).hide();
+        loadSurveyInstances();
+      } catch (error) {
+        alert(`Failed: ${error.message}`);
+      }
+    });
+
+    document.getElementById('createTemplateForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await TracerSurveyAPI.createTemplate(
+          parseInt(document.getElementById('templateVersion').value),
+          document.getElementById('templateLanguage').value,
+          document.getElementById('templateDesc').value
+        );
+        alert('Template created! Add questions and approve it.');
+        bootstrap.Modal.getInstance(document.getElementById('createTemplateModal')).hide();
+        loadTemplates();
+      } catch (error) {
+        alert(`Failed: ${error.message}`);
+      }
+    });
+
+    async function approveTemplate(templateId) {
+      if (!confirm('Approve this template for use?')) return;
+      try {
+        await TracerSurveyAPI.approveTemplate(templateId, new Date());
+        alert('Template approved!');
+        loadTemplates();
+      } catch (error) {
+        alert(`Failed: ${error.message}`);
+      }
+    }
+
+    async function closeInstance(instanceId) {
+      if (!confirm('Close this survey?')) return;
+      try {
+        await TracerSurveyAPI.closeInstance(instanceId);
+        alert('Survey closed!');
+        loadSurveyInstances();
+        updateStatistics();
+      } catch (error) {
+        alert(`Failed: ${error.message}`);
+      }
+    }
+
+    async function viewAnalytics(instanceId) {
+      try {
+        const analytics = await TracerSurveyAPI.getAnalytics(instanceId);
+        let html = '<div class="row"><div class="col-md-6">';
+        
+        html += '<h6>Employment Status</h6>';
+        if (analytics.employment_breakdown && analytics.employment_breakdown.length > 0) {
+          html += '<ul class="list-unstyled">';
+          analytics.employment_breakdown.forEach(e => {
+            html += `<li>${e.employment_status}: ${e.count}</li>`;
+          });
+          html += '</ul>';
+        }
+
+        html += '</div><div class="col-md-6">';
+        html += '<h6>Average Ratings</h6>';
+        const avg = analytics.average_ratings[0];
+        html += `
+          <p><strong>Satisfaction:</strong> ${(avg.avg_satisfaction || 0).toFixed(2)}/5</p>
+          <p><strong>Program Relevance:</strong> ${(avg.avg_program_relevance || 0).toFixed(2)}/5</p>
+          <p><strong>Skills Relevance:</strong> ${(avg.avg_skills_relevance || 0).toFixed(2)}/5</p>
+        `;
+        html += '</div></div>';
+
+        document.getElementById('analyticsContent').innerHTML = html;
+        new bootstrap.Modal(document.getElementById('analyticsModal')).show();
+      } catch (error) {
+        alert(`Failed to load analytics: ${error.message}`);
+      }
+    }
+
+    function logout() {
+      StorageAPI.logout();
+      window.location.href = 'login.html';
+    }
+
+    init();
+  </script>
+</body>
+</html>

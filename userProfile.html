@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - Lyceum of Alabang Alumni Tracer</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/userProfile.css">
+</head>
+<body>
+
+  <div class="container-fluid p-0">
+    
+    <!-- Header Section with Profile Banner -->
+    <div class="profile-banner header-bg">
+      <div class="banner-overlay">
+        <div class="container">
+          <div class="header-actions">
+            <a href="#" class="btn btn-outline-light btn-sm me-2" id="backBtn">
+              <i class="bi bi-arrow-left"></i> Back
+            </a>
+            <a href="#" class="btn btn-outline-light btn-sm" id="logoutBtn">
+              <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+          </div>
+
+          <div class="profile-header-content">
+            <div class="profile-image-wrapper">
+              <img src="img/profile-pic.jpg" alt="Profile Picture" class="profile-image-large">
+              <button class="btn btn-primary btn-sm upload-photo-btn">
+                <i class="bi bi-camera"></i> Change Photo
+              </button>
+            </div>
+            
+            <div class="profile-info-header">
+              <h1 class="profile-name-large">TSERMAN AYAP</h1>
+              <div class="profile-meta">
+                <span class="badge bg-warning text-dark me-2">
+                  <i class="bi bi-mortarboard"></i> Alumni Batch XXXX
+                </span>
+                <span class="badge bg-info text-dark">
+                  <i class="bi bi-book"></i> BS MAMA MO PANO?
+                </span>
+              </div>
+              <button class="btn btn-warning mt-3 edit-profile-btn">
+                <i class="bi bi-pencil"></i> Edit Profile
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mt-4 mb-5">
+      <div class="row g-4">
+        
+        <!-- Personal Information Card -->
+        <div class="col-lg-6">
+          <div class="info-card">
+            <div class="card-header-custom">
+              <i class="bi bi-person-circle"></i>
+              <h3>Personal Information</h3>
+            </div>
+            <div class="card-body-custom">
+              <div class="info-row">
+                <div class="info-label">
+                  <i class="bi bi-person-badge"></i>
+                  <span>Student ID</span>
+                </div>
+                <div class="info-value" id="studentId">2019-12345</div>
+              </div>
+              
+              <div class="info-row">
+                <div class="info-label">
+                  <i class="bi bi-telephone"></i>
+                  <span>Contact Number</span>
+                </div>
+                <div class="info-value" id="contactNumber">+63 912 345 6789</div>
+              </div>
+              
+              <div class="info-row">
+                <div class="info-label">
+                  <i class="bi bi-envelope"></i>
+                  <span>Email Address</span>
+                </div>
+                <div class="info-value" id="email">tserman.ayap@example.com</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Academic Information Card -->
+        <div class="col-lg-6">
+          <div class="info-card">
+            <div class="card-header-custom">
+              <i class="bi bi-mortarboard"></i>
+              <h3>Academic Information</h3>
+            </div>
+            <div class="card-body-custom">
+              <div class="info-row">
+                <div class="info-label">
+                  <i class="bi bi-book"></i>
+                  <span>Course</span>
+                </div>
+                <div class="info-value" id="course">BS MAMA MO PANO?</div>
+              </div>
+              
+              <div class="info-row">
+                <div class="info-label">
+                  <i class="bi bi-calendar-event"></i>
+                  <span>Batch Year</span>
+                </div>
+                <div class="info-value" id="batch">XXXX</div>
+              </div>
+              
+              <div class="info-row">
+                <div class="info-label">
+                  <i class="bi bi-file-earmark-text"></i>
+                  <span>Resume</span>
+                </div>
+                <div class="info-value">
+                  <button class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-upload"></i> Upload Resume
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Additional Information Card (Full Width) -->
+        <div class="col-12">
+          <div class="info-card">
+            <div class="card-header-custom">
+              <i class="bi bi-info-circle"></i>
+              <h3>About Me</h3>
+            </div>
+            <div class="card-body-custom">
+              <p class="text-muted mb-0" id="aboutMe">
+                Add a brief description about yourself, your interests, and your career goals.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editProfileModalLabel">
+            <i class="bi bi-pencil-square"></i> Edit Profile
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editProfileForm">
+            <div class="row g-3">
+              
+              <div class="col-md-6">
+                <label for="editStudentId" class="form-label">Student ID</label>
+                <input type="text" class="form-control" id="editStudentId" value="2019-12345">
+              </div>
+              
+              <div class="col-md-6">
+                <label for="editContactNumber" class="form-label">Contact Number</label>
+                <input type="tel" class="form-control" id="editContactNumber" value="+63 912 345 6789">
+              </div>
+              
+              <div class="col-12">
+                <label for="editEmail" class="form-label">Email Address</label>
+                <input type="email" class="form-control" id="editEmail" value="tserman.ayap@example.com">
+              </div>
+              
+              <div class="col-md-6">
+                <label for="editCourse" class="form-label">Course</label>
+                <input type="text" class="form-control" id="editCourse" value="BS MAMA MO PANO?">
+              </div>
+              
+              <div class="col-md-6">
+                <label for="editBatch" class="form-label">Batch Year</label>
+                <input type="text" class="form-control" id="editBatch" value="XXXX">
+              </div>
+              
+              <div class="col-12">
+                <label for="editAboutMe" class="form-label">About Me</label>
+                <textarea class="form-control" id="editAboutMe" rows="4" placeholder="Tell us about yourself...">Add a brief description about yourself, your interests, and your career goals.</textarea>
+              </div>
+
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="saveProfileBtn">
+            <i class="bi bi-check-circle"></i> Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Custom JavaScript -->
+  <script src="js/api.js"></script>
+  <script src="js/userProfile.js"></script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cohort Management - Alumni Tracer</title>
+  <link href="css/style.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.0/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f8f9fa; }
+    .sidebar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; min-height: 100vh; padding: 20px; }
+    .sidebar a { color: white; text-decoration: none; display: block; padding: 10px; border-radius: 5px; margin-bottom: 5px; }
+    .sidebar a:hover { background: rgba(255,255,255,0.1); }
+    .main-content { padding: 30px; }
+    .card { border: none; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-radius: 10px; }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; }
+    .btn-primary:hover { background: linear-gradient(135deg, #764ba2 0%, #667eea 100%); }
+    .table-hover tbody tr:hover { background-color: #f0f0f0; }
+    .badge-pending { background-color: #ffc107; }
+    .badge-verified { background-color: #28a745; }
+    .badge-rejected { background-color: #dc3545; }
+    .file-input-wrapper { position: relative; overflow: hidden; display: inline-block; }
+    .file-input-wrapper input[type=file] { position: absolute; left: -9999px; }
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <div class="col-md-2 sidebar">
+        <h4><i class="bi bi-people"></i> Cohort Manager</h4>
+        <hr>
+        <a href="userHome.html"><i class="bi bi-house"></i> Home</a>
+        <a href="cohortManagement.html"><i class="bi bi-bookmark-fill"></i> Cohorts</a>
+        <a href="userProfile.html"><i class="bi bi-person"></i> My Profile</a>
+        <hr>
+        <button class="btn btn-light btn-sm w-100" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+      </div>
+
+      <!-- Main Content -->
+      <div class="col-md-10 main-content">
+        <h2><i class="bi bi-bookmark-fill"></i> Cohort Registry Management</h2>
+        <p class="text-muted">Manage graduate batches, verify cohorts, and import alumni</p>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-4" role="tablist">
+          <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#cohorts">Cohorts</a></li>
+          <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#import">Bulk Import</a></li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- Cohorts Tab -->
+          <div id="cohorts" class="tab-pane fade show active">
+            <div class="card mb-4">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Cohorts</h5>
+                <button class="btn btn-primary btn-sm" onclick="openCreateCohortModal()">
+                  <i class="bi bi-plus-lg"></i> New Cohort
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="mb-3">
+                  <input type="text" id="filterProgram" class="form-control" placeholder="Filter by program...">
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-hover" id="cohortsTable">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Cohort Name</th>
+                        <th>Year</th>
+                        <th>Program</th>
+                        <th>Campus</th>
+                        <th>Total Members</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cohortsBody">
+                      <tr><td colspan="7" class="text-center text-muted">Loading cohorts...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bulk Import Tab -->
+          <div id="import" class="tab-pane fade">
+            <div class="card">
+              <div class="card-header">
+                <h5>Bulk Import Alumni</h5>
+              </div>
+              <div class="card-body">
+                <form id="importForm">
+                  <div class="row mb-3">
+                    <div class="col-md-6">
+                      <label class="form-label">Select Cohort</label>
+                      <select class="form-select" id="importCohortId" required>
+                        <option value="">-- Choose a cohort --</option>
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Upload CSV File</label>
+                      <div class="file-input-wrapper">
+                        <input type="file" id="csvFile" accept=".csv,.xlsx" class="form-control" required>
+                        <span id="fileName">Choose file</span>
+                      </div>
+                      <small class="text-muted">Format: name, email, batch_year, program</small>
+                    </div>
+                  </div>
+
+                  <div id="importPreview" class="mb-3" style="display:none;">
+                    <label class="form-label">Preview</label>
+                    <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                      <table class="table table-sm" id="previewTable">
+                        <thead class="table-light">
+                          <tr><th>Name</th><th>Email</th><th>Program</th><th>Year</th></tr>
+                        </thead>
+                        <tbody id="previewBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-upload"></i> Import</button>
+                    <button type="reset" class="btn btn-secondary">Clear</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Cohort Modal -->
+  <div class="modal fade" id="createCohortModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Create New Cohort</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="createCohortForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Cohort Name</label>
+              <input type="text" class="form-control" id="cohortName" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Batch Year</label>
+              <input type="number" class="form-control" id="batchYear" min="2000" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Program</label>
+              <input type="text" class="form-control" id="cohortProgram" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Campus</label>
+              <input type="text" class="form-control" id="cohortCampus">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Department</label>
+              <input type="text" class="form-control" id="cohortDept">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Total Graduates (estimated)</label>
+              <input type="number" class="form-control" id="totalGraduates" min="0">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Cohort</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Members Modal -->
+  <div class="modal fade" id="viewMembersModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Cohort Members</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+            <table class="table table-sm" id="membersTable">
+              <thead class="table-light">
+                <tr><th>Name</th><th>Email</th><th>Program</th><th>Status</th></tr>
+              </thead>
+              <tbody id="membersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    let currentCohortId = null;
+
+    // Page initialization
+    async function init() {
+      if (!StorageAPI.isLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+      loadCohorts();
+      loadCohortsForImport();
+    }
+
+    // Load and display cohorts
+    async function loadCohorts() {
+      try {
+        const response = await CohortAPI.getAll(1, 100);
+        const cohorts = response.cohorts || [];
+        const tbody = document.getElementById('cohortsBody');
+        
+        if (cohorts.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No cohorts found</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = cohorts.map(cohort => `
+          <tr>
+            <td><strong>${cohort.cohort_name}</strong></td>
+            <td>${cohort.batch_year}</td>
+            <td>${cohort.program}</td>
+            <td>${cohort.campus || '-'}</td>
+            <td><span class="badge bg-info">${cohort.total_graduates || 0}</span></td>
+            <td><span class="badge badge-${cohort.verification_status}">${cohort.verification_status}</span></td>
+            <td>
+              <button class="btn btn-sm btn-info" onclick="viewMembers(${cohort.id})">
+                <i class="bi bi-eye"></i> View
+              </button>
+              ${cohort.verification_status === 'pending' ? `
+                <button class="btn btn-sm btn-success" onclick="verifyCohort(${cohort.id}, 'verified')">
+                  <i class="bi bi-check"></i> Verify
+                </button>
+              ` : ''}
+            </td>
+          </tr>
+        `).join('');
+      } catch (error) {
+        console.error('Error loading cohorts:', error);
+        document.getElementById('cohortsBody').innerHTML = '<tr><td colspan="7" class="text-center text-danger">Failed to load cohorts</td></tr>';
+      }
+    }
+
+    // Load cohorts for import dropdown
+    async function loadCohortsForImport() {
+      try {
+        const response = await CohortAPI.getAll(1, 100);
+        const select = document.getElementById('importCohortId');
+        const cohorts = response.cohorts || [];
+        
+        select.innerHTML = '<option value="">-- Choose a cohort --</option>' + cohorts.map(c => 
+          `<option value="${c.id}">${c.cohort_name} (${c.batch_year})</option>`
+        ).join('');
+      } catch (error) {
+        console.error('Error loading cohorts for import:', error);
+      }
+    }
+
+    // Open create cohort modal
+    function openCreateCohortModal() {
+      document.getElementById('createCohortForm').reset();
+      new bootstrap.Modal(document.getElementById('createCohortModal')).show();
+    }
+
+    // Create cohort
+    document.getElementById('createCohortForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const cohort = await CohortAPI.create(
+          document.getElementById('cohortName').value,
+          parseInt(document.getElementById('batchYear').value),
+          document.getElementById('cohortProgram').value,
+          document.getElementById('cohortCampus').value,
+          document.getElementById('cohortDept').value,
+          parseInt(document.getElementById('totalGraduates').value) || 0
+        );
+        alert('Cohort created successfully!');
+        bootstrap.Modal.getInstance(document.getElementById('createCohortModal')).hide();
+        loadCohorts();
+        loadCohortsForImport();
+      } catch (error) {
+        alert(`Failed to create cohort: ${error.message}`);
+      }
+    });
+
+    // View cohort members
+    async function viewMembers(cohortId) {
+      try {
+        const response = await CohortAPI.getById(cohortId);
+        const members = response.members || [];
+        const tbody = document.getElementById('membersBody');
+        
+        tbody.innerHTML = members.map(m => `
+          <tr>
+            <td>${m.name}</td>
+            <td>${m.email}</td>
+            <td>${m.program || '-'}</td>
+            <td><span class="badge bg-secondary">${m.status}</span></td>
+          </tr>
+        `).join('');
+
+        currentCohortId = cohortId;
+        new bootstrap.Modal(document.getElementById('viewMembersModal')).show();
+      } catch (error) {
+        alert(`Failed to load members: ${error.message}`);
+      }
+    }
+
+    // Verify cohort
+    async function verifyCohort(cohortId, status) {
+      if (!confirm(`Are you sure you want to mark this cohort as ${status}?`)) return;
+
+      try {
+        await CohortAPI.verifyCohort(cohortId, status, 'Verified by registrar');
+        alert(`Cohort ${status} successfully!`);
+        loadCohorts();
+      } catch (error) {
+        alert(`Failed to verify cohort: ${error.message}`);
+      }
+    }
+
+    // Handle CSV file selection and preview
+    document.getElementById('csvFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const csv = event.target.result;
+        const lines = csv.split('\n').filter(l => l.trim());
+        const members = [];
+
+        for (let i = 1; i < lines.length; i++) {
+          const [name, email, program, batch_year] = lines[i].split(',').map(s => s.trim());
+          if (name && email) {
+            members.push({ name, email, program, batch_year });
+          }
+        }
+
+        // Show preview
+        const previewBody = document.getElementById('previewBody');
+        previewBody.innerHTML = members.slice(0, 10).map(m => `
+          <tr>
+            <td>${m.name}</td>
+            <td>${m.email}</td>
+            <td>${m.program || '-'}</td>
+            <td>${m.batch_year || '-'}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('importPreview').style.display = 'block';
+        alert(`Found ${members.length} alumni to import`);
+      };
+
+      reader.readAsText(file);
+    });
+
+    // Handle bulk import form submission
+    document.getElementById('importForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cohortId = document.getElementById('importCohortId').value;
+      const file = document.getElementById('csvFile').files[0];
+
+      if (!cohortId) {
+        alert('Please select a cohort');
+        return;
+      }
+
+      if (!file) {
+        alert('Please select a CSV file');
+        return;
+      }
+
+      try {
+        const reader = new FileReader();
+        reader.onload = async (event) => {
+          const csv = event.target.result;
+          const lines = csv.split('\n').filter(l => l.trim());
+          const members = [];
+
+          for (let i = 1; i < lines.length; i++) {
+            const [name, email, program, batch_year] = lines[i].split(',').map(s => s.trim());
+            if (name && email) {
+              members.push({ 
+                name, email, program, 
+                batch_year: parseInt(batch_year) || new Date().getFullYear()
+              });
+            }
+          }
+
+          const result = await CohortAPI.bulkImportMembers(cohortId, members);
+          alert(`Import complete: ${result.successful} successful, ${result.failed} failed`);
+          document.getElementById('importForm').reset();
+          document.getElementById('importPreview').style.display = 'none';
+          loadCohorts();
+        };
+
+        reader.readAsText(file);
+      } catch (error) {
+        alert(`Import failed: ${error.message}`);
+      }
+    });
+
+    // Logout function
+    function logout() {
+      StorageAPI.logout();
+      window.location.href = 'login.html';
+    }
+
+    // Initialize on page load
+    init();
+  </script>
+</body>
+</html>

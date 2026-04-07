@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Content Management - Alumni Admin</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Alumni Library Styles -->
+  <link rel="stylesheet" href="css/alumniLib.css">
+
+  <!-- Auth & Guard -->
+  <script src="js/auth.js"></script>
+  <script src="js/route.js"></script>
+
+</head>
+<body>
+  <div class="admin-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="adminDashboard.html" class="logo">
+          <div class="logo-icon">
+            <i class="bi bi-mortarboard-fill"></i>
+          </div>
+          <span>Alumni Admin</span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Main</div>
+
+          <a href="adminDashboard.html" class="nav-link" data-role="admin,superadmin">
+            <i class="bi bi-grid-fill nav-icon"></i>
+            <span>Dashboard</span>
+          </a>
+
+          <a href="contentMn.html" class="nav-link" data-role="superadmin">
+            <i class="bi bi-file-earmark-text nav-icon"></i>
+            <span>Content Management</span>
+          </a>
+
+          <a href="alumniLib.html" class="nav-link active" data-role="admin,superadmin">
+            <i class="bi bi-people-fill nav-icon"></i>
+            <span>Alumni Library</span>
+          </a>
+
+          <a href="accountMn.html" class="nav-link" data-role="superadmin">
+            <i class="bi bi-person-gear nav-icon"></i>
+            <span>Account Management</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">System</div>
+          <a href="settings.html" class="nav-link" data-role="superadmin">
+            <i class="bi bi-gear-fill nav-icon"></i>
+            <span>Settings</span>
+          </a>
+          <a href="landingPage.html" class="nav-link" data-role="superadmin,admin">
+            <i class="bi bi-box-arrow-right nav-icon"></i>
+            <span>Logout</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="content-header">
+        <h1 class="page-title">Alumni Library</h1>
+        <p class="page-subtitle">Browse and manage alumni records</p>
+      </div>
+      
+      <!-- Filters and Actions -->
+      <div class="card filter-card">
+        <div class="filter-row">
+          <div class="search-wrapper">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" class="form-control search-input" id="searchInput" placeholder="Search by name, email, phone number, or student ID...">
+          </div>
+          
+          <div class="filter-controls">
+            <select class="form-control filter-select" id="courseFilter">
+              <option value="">All Courses</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Business Admin">Business Admin</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Education">Education</option>
+              <option value="Medicine">Medicine</option>
+            </select>
+            
+            <select class="form-control filter-select" id="yearFilter">
+              <option value="">All Years</option>
+              <option value="2023">2023</option>
+              <option value="2022">2022</option>
+              <option value="2021">2021</option>
+              <option value="2020">2020</option>
+              <option value="2019">2019</option>
+            </select>
+            
+            <button class="btn btn-secondary" onclick="resetFilters()">
+              <i class="bi bi-x-circle"></i>
+              Reset
+            </button>
+            
+            <button class="btn btn-success" onclick="exportData()">
+              <i class="bi bi-download"></i>
+              Export
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Alumni Count -->
+      <div class="results-info">
+        <span id="resultsCount">Showing 0 alumni</span>
+      </div>
+      
+      <!-- Alumni Table -->
+      <div class="card">
+        <div class="table-container">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>
+                  <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                </th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone Number</th>
+                <th>Course</th>
+                <th>Batch</th>
+                <th>Student ID</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="alumniTableBody">
+              <!-- Alumni data will be loaded here -->
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Pagination -->
+        <div class="pagination-container">
+          <div class="pagination-info">
+            <span id="paginationInfo">Showing 1-10 of 0 alumni</span>
+          </div>
+          <nav>
+            <ul class="pagination" id="paginationControls">
+              <!-- Pagination buttons will be loaded here -->
+            </ul>
+          </nav>
+          <div class="page-size-selector">
+            <label>Show</label>
+            <select class="form-control" id="pageSizeSelect" onchange="changePageSize()">
+              <option value="10">10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+            <label>per page</label>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  
+  <!-- View Alumni Modal -->
+  <div class="modal fade" id="viewAlumniModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Alumni Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="alumniDetailsBody">
+          <!-- Details will be loaded here -->
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Alumni Lib JS -->
+  <script src="js/alumniLib.js"></script>
+</body>
+</html>
